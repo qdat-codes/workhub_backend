@@ -1,0 +1,21 @@
+services: 
+  mongodb:
+    image: mongo:8.0
+    container_name: workhub-mongodb
+    restart: unless-stopped # tự khởi động lại docker daemon chạy lại, trừ khi chủ động stop
+    ports: 
+      - '127.0.0.1:27018:27017'
+    environment: 
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+    volumes:
+      - mongodb_data:/data/db # mount volume để lưu trữ dữ liệu của mongodb
+    
+  redis:
+    image: redis:7-alpine
+    container_name: workhub-redis
+    ports: 
+      - '127.0.0.1:6380:6379'
+
+volumes:
+  mongodb_data:
