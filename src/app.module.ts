@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { UsersModule } from './modules/users/users.module';
+import { UsersModule } from './users/users.module';
+import appConfig from './config/app.config';
+import databaseConfig from './config/database.config';
+import { envValidationSchema } from './config/env.validation';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -13,24 +14,37 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   imports: [
     // ConfigModule để load các biến môi trường từ file .env
     ConfigModule.forRoot({
-      isGlobal: true,
+      isGlobal: true, // cho phép inject ConfigService ở các module khác mà không cần import lại ConfigModule
+
+      envFilePath: '.env',
+
+      load: [
+        appConfig,
+        databaseConfig,
+      ],
+
+      validationSchema: envValidationSchema, // kiểm tra enviroment variables trước khi ứng dụng khởi động hoàn chỉnh
+
+      validationOptions: {
+        libraryOptions: {
+          abortEarly: false, // cho phép joi trả về nhiều lỗi cấu hình trong 1 lần thay vì dừng lỗi ở đầu tiên
+          allowUnknown: true, // cho phép joi chấp nhận các biến môi trường không được khai báo trong schema
+        },
+      },
     }),
 
     // MongooseModule để connect đến MongoDB
     MongooseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => ({
-        uri: configService.getOrThrow<string>('MONGODB_URI'),
+        uri: configService.getOrThrow<string>('database.uri'),
+        serverSelectionTimeoutMS: 5000, // giới hạn thời gian mongoose chờ chọn MongoDB server trong mỗi lần thử kết nối là khoảng 5 giây. NestJS vẫn có thể retry theo cấu hìn của MongooseModule, vì vậy tổng thời gian khởi động có thể lâu hơn
       })
     }),
     // AuthModule để xử lý các request liên quan đến authentication và authorization
     AuthModule,
     UsersModule,
   ],
-  // AppController để xử lý các request liên quan đến app
-  controllers: [AppController],
-  // AppService để xử lý các business logic liên quan đến app
-  providers: [AppService],
 })
 
 export class AppModule { }
