@@ -3,10 +3,13 @@ import { createObserveModule } from '@nestjs/observe';
 import { AuthModule } from './auth/auth.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { UsersModule } from './users/users.module';
+import { UsersModule } from './modules/users/users.module';
 import appConfig from './config/app.config';
 import databaseConfig from './config/database.config';
 import { envValidationSchema } from './config/env.validation';
+import { APP_FILTER } from '@nestjs/core';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { AppController } from './app.controller';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -44,6 +47,13 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // AuthModule để xử lý các request liên quan đến authentication và authorization
     AuthModule,
     UsersModule,
+  ],
+  controllers: [AppController],
+  providers: [
+    {
+      provide: APP_FILTER,
+      useClass: AllExceptionsFilter,
+    },
   ],
 })
 
