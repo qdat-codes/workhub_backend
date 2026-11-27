@@ -10,6 +10,8 @@ import { envValidationSchema } from './config/env.validation';
 import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { AppController } from './app.controller';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -53,6 +55,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     {
       provide: APP_FILTER,
       useClass: AllExceptionsFilter,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TransformInterceptor,
     },
   ],
 })
