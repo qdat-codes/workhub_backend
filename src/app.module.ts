@@ -12,6 +12,10 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { AppController } from './app.controller';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { NestModule } from '@nestjs/common';
+import { MiddlewareConsumer } from '@nestjs/common';
+import { LoggingMiddleware } from './common/middleware/logging.middleware';
+import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -60,7 +64,15 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       provide: APP_INTERCEPTOR,
       useClass: TransformInterceptor,
     },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: LoggingInterceptor,
+    }
   ],
 })
 
-export class AppModule { }
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(LoggingMiddleware).forRoutes('*')
+  }
+}
