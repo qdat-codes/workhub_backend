@@ -9,7 +9,6 @@ import { Injectable } from "@nestjs/common";
 export class TransformInterceptor<T> implements NestInterceptor<T, ApiResponse<T | null>> {
     constructor(private readonly reflector: Reflector) { }
 
-
     intercept(context: ExecutionContext, next: CallHandler): Observable<ApiResponse<T | null>> {
         const ctx = context.switchToHttp()
 

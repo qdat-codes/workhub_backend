@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { setupSwagger } from './config/swagger.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -23,6 +23,8 @@ async function bootstrap() {
     },
     forbidUnknownValues: true, // từ chối các đối tượng mà validator không có metadata phù hợp
   }))
+
+  setupSwagger(app);
 
   const port = configService.getOrThrow<number>('app.port');
 

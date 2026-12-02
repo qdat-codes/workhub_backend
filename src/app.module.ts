@@ -16,6 +16,7 @@ import { NestModule } from '@nestjs/common';
 import { MiddlewareConsumer } from '@nestjs/common';
 import { LoggingMiddleware } from './common/middleware/logging.middleware';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
+import { AiModule } from './modules/ai/ai.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -53,6 +54,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // AuthModule để xử lý các request liên quan đến authentication và authorization
     AuthModule,
     UsersModule,
+    AiModule,
   ],
   controllers: [AppController],
   providers: [
