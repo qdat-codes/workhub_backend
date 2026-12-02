@@ -22,13 +22,15 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
-    // ConfigModule để load các biến môi trường từ file .env
+    // ConfigModule để load các enviroment variables từ file .env
     ConfigModule.forRoot({
       isGlobal: true, // cho phép inject ConfigService ở các module khác mà không cần import lại ConfigModule
 
-      envFilePath: '.env',
+      cache: true, // cho phép cache các enviroment variables để tránh việc đọc file .env quá nhiều lần
 
-      load: [
+      envFilePath: '.env', // xác định file môi trường
+
+      load: [ // load các custom configuration
         appConfig,
         databaseConfig,
       ],
@@ -38,7 +40,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       validationOptions: {
         libraryOptions: {
           abortEarly: false, // cho phép joi trả về nhiều lỗi cấu hình trong 1 lần thay vì dừng lỗi ở đầu tiên
-          allowUnknown: true, // cho phép joi chấp nhận các biến môi trường không được khai báo trong schema
+          allowUnknown: true, // cho phép joi chấp nhận các enviroment variables không được khai báo trong schema
         },
       },
     }),

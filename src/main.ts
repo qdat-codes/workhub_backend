@@ -1,17 +1,33 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module';
 import { ConfigService } from '@nestjs/config';
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { setupSwagger } from './config/swagger.config';
+import { VersioningType } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
 
-  app.setGlobalPrefix("api");
-
   const configService = app.get(ConfigService);
+  const logger = new Logger('Bootstrap');
+
+  // Global API prefix
+  app.setGlobalPrefix(configService.getOrThrow<string>('app.apiPrefix'));
+
+
+  // API Versioning 
+  app.enableVersioning({
+    type: VersioningType.URI,
+    defaultVersion: configService.getOrThrow<string>('app.apiVersion'),
+  })
+
+  // CORS
+  app.enableCors({
+    origin: configService.getOrThrow<string>('app.corsOrigin'),
+    credentials: true,
+  });
 
   // global validation pipe
   app.useGlobalPipes(new ValidationPipe({
@@ -24,12 +40,17 @@ async function bootstrap() {
     forbidUnknownValues: true, // từ chối các đối tượng mà validator không có metadata phù hợp
   }))
 
+
+  // graceful shutdown
+  app.enableShutdownHooks();
+
+  // setup swagger
   setupSwagger(app);
 
   const port = configService.getOrThrow<number>('app.port');
 
   await app.listen(port);
 
-  console.log(`Server is running on port ${port}`);
+  logger.log(`Server is running on port ${port}`);
 }
 void bootstrap();
