@@ -6,20 +6,33 @@ export type UserDocument = HydratedDocument<User> // định nghĩa _id, created
 @Schema({
     collection: "users",
     timestamps: true,
+    versionKey: false,
 })
 
 export class User {
     @Prop({ required: true, unique: true, lowercase: true, trim: true })
-    email: string
+    email!: string
 
     @Prop({ required: true, select: false })
-    passwordHash: string
+    password!: string
 
     @Prop({ required: true })
-    fullName: string
+    fullName!: string
 
     @Prop({ default: true })
-    isActive: boolean
+    isActive!: boolean
+
+    @Prop({ default: false })
+    isEmailVerified!: boolean
+
+    @Prop({ type: Date, default: null })
+    lastLoginAt!: Date | null
+
+    @Prop({ type: Date, default: null })
+    createdAt!: Date
+
+    @Prop({ type: Date, default: null })
+    updatedAt!: Date
 }
 
 export const UserSchema = SchemaFactory.createForClass(User)

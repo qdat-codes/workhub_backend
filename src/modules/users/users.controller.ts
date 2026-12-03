@@ -12,19 +12,24 @@ export class UsersController {
     @ResponseMessage('User created successfully')
     async createUser(@Body() dto: CreateUserDto) {
         return this.usersService.createUser(dto)
-
-    }
-
-    @Get()
-    @ResponseMessage('Users fetched successfully')
-    async getUsers() {
-        return this.usersService.findAllUsers()
     }
 
     @Get(':user_id')
     @ResponseMessage('User fetched successfully')
     async getUser(@Param('user_id') user_id: string) {
-        return this.usersService.findUserById(user_id)
+        return this.usersService.findUserByUserId(user_id)
+    }
+
+    @Get('email/:email')
+    @ResponseMessage('User fetched successfully')
+    async getUserByEmail(@Param('email') email: string) {
+        return this.usersService.findUserByEmail(email)
+    }
+
+    @Get('email-with-password/:email')
+    @ResponseMessage('User fetched successfully')
+    async getUserByEmailWithPassword(@Param('email') email: string) {
+        return this.usersService.findUserByEmailWithPassword(email)
     }
 
 }

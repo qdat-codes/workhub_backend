@@ -6,16 +6,18 @@ import { setupSwagger } from './config/swagger.config';
 import { VersioningType } from '@nestjs/common';
 
 async function bootstrap() {
+  // khởi tạo module và dependencies
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
 
-  const configService = app.get(ConfigService);
+  const configService = app.get(ConfigService); // đọc enviroment variables từ file .env
   const logger = new Logger('Bootstrap');
 
+
+  // GLOBAL CONFIGURATION (pipes, prefix, versioning, cors, filters, etc.)
   // Global API prefix
   app.setGlobalPrefix(configService.getOrThrow<string>('app.apiPrefix'));
-
 
   // API Versioning 
   app.enableVersioning({
@@ -39,7 +41,6 @@ async function bootstrap() {
     },
     forbidUnknownValues: true, // từ chối các đối tượng mà validator không có metadata phù hợp
   }))
-
 
   // graceful shutdown
   app.enableShutdownHooks();

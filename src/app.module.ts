@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
-import { AuthModule } from './auth/auth.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { UsersModule } from './modules/users/users.module';
@@ -17,6 +17,7 @@ import { MiddlewareConsumer } from '@nestjs/common';
 import { LoggingMiddleware } from './common/middleware/logging.middleware';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { AiModule } from './modules/ai/ai.module';
+import { DatabaseModule } from './database/database.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -45,16 +46,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       },
     }),
 
-    // MongooseModule để connect đến MongoDB
-    MongooseModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => ({
-        uri: configService.getOrThrow<string>('database.uri'),
-        serverSelectionTimeoutMS: 5000, // giới hạn thời gian mongoose chờ chọn MongoDB server trong mỗi lần thử kết nối là khoảng 5 giây. NestJS vẫn có thể retry theo cấu hìn của MongooseModule, vì vậy tổng thời gian khởi động có thể lâu hơn
-      })
-    }),
-    // AuthModule để xử lý các request liên quan đến authentication và authorization
-    AuthModule,
+    DatabaseModule,
+    AuthModule, // AuthModule để xử lý các request liên quan đến authentication và authorization
     UsersModule,
     AiModule,
   ],
