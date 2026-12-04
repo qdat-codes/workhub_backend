@@ -1,9 +1,6 @@
 import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { User, UserDocument } from './schemas/users.schema';
-import { Model } from 'mongoose';
+import { UserDocument } from './schemas/users.schema';
 import { CreateUserDto } from './dto/create-user.dto';
-import * as bcrypt from 'bcrypt';
 import { UserRepository } from './repositories/user.repository';
 import { UserResponseDto } from './dto/user-response.dto';
 

@@ -14,7 +14,6 @@ async function bootstrap() {
   const configService = app.get(ConfigService); // đọc enviroment variables từ file .env
   const logger = new Logger('Bootstrap');
 
-
   // GLOBAL CONFIGURATION (pipes, prefix, versioning, cors, filters, etc.)
   // Global API prefix
   app.setGlobalPrefix(configService.getOrThrow<string>('app.apiPrefix'));

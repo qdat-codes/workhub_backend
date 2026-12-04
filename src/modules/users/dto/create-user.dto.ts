@@ -9,7 +9,6 @@ export class CreateUserDto {
     @IsEmail()
     email: string
 
-
     @IsString()
     @MinLength(8)
     @MaxLength(64)

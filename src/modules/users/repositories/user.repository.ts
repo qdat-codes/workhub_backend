@@ -16,7 +16,8 @@ export class UserRepository {
     }
 
     async findUserByEmailWithPassword(email: string): Promise<UserDocument | null> {
-        return this.userModel.findOne({ email: email.trim().toLowerCase() }).select('+passwordHash').exec();
+        return this.userModel.findOne({ email: email.trim().toLowerCase() }).select('+password').exec();
+        // do schema đã khai báo select: false nên khi Login phải sử dụng select
     }
 
     async findUserByUserId(userId: string): Promise<UserDocument | null> {
