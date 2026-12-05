@@ -14,6 +14,12 @@ export class UsersController {
         return this.usersService.createUser(dto)
     }
 
+    @Get()
+    @ResponseMessage('Users fetched successfully')
+    async getUsers() {
+        return this.usersService.findAllUsers()
+    }
+
     @Get(':user_id')
     @ResponseMessage('User fetched successfully')
     async getUser(@Param('user_id') user_id: string) {

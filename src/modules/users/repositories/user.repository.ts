@@ -11,6 +11,14 @@ export class UserRepository {
         return this.userModel.create(data);
     }
 
+    async findAllUsers(): Promise<UserDocument[] | null> {
+        const users = await this.userModel.find().exec();
+        if (!users) {
+            return null;
+        }
+        return users;
+    }
+
     async findUserByEmail(email: string): Promise<UserDocument | null> {
         return this.userModel.findOne({ email: email.trim().toLowerCase() });
     }

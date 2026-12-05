@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AuthModule } from './modules/auth/auth.module';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { MongooseModule } from '@nestjs/mongoose';
+import { ConfigModule } from '@nestjs/config';
 import { UsersModule } from './modules/users/users.module';
 import appConfig from './config/app.config';
 import databaseConfig from './config/database.config';
+import jwtConfig from './config/jwt.config';
 import { envValidationSchema } from './config/env.validation';
 import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -34,6 +34,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       load: [ // load các custom configuration
         appConfig,
         databaseConfig,
+        jwtConfig,
       ],
 
       validationSchema: envValidationSchema, // kiểm tra enviroment variables trước khi ứng dụng khởi động hoàn chỉnh

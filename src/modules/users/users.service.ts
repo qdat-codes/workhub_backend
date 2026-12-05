@@ -40,6 +40,13 @@ export class UsersService {
         return this.toResponse(user);
     }
 
+    async findAllUsers(): Promise<UserResponseDto[]> {
+        const users = await this.userRepository.findAllUsers();
+        if (!users) {
+            return [];
+        }
+        return users.map(user => this.toResponse(user));
+    }
 
     async findUserByUserId(userId: string): Promise<UserResponseDto> {
         const user = await this.userRepository.findUserByUserId(userId);
