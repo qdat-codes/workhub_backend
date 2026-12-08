@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from '@jest/globals';
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
-import { UserRepository } from './repositories/user.repository';
+import { UserRepository } from './repositories/users.repository';
 
 describe('UsersService', () => {
   let service: UsersService;

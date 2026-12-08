@@ -32,7 +32,7 @@ export class UserRepository {
         return this.userModel.findById(userId).exec();
     }
 
-    async updateLastLoginAt(userId: string): Promise<void> {
-        await this.userModel.updateOne({ _id: userId }, { $set: { lastLoginAt: new Date() } }).exec();
+    async updateLastLoginAt(userId: string): Promise<UserDocument | null> {
+        return this.userModel.findByIdAndUpdate(userId, { $set: { lastLoginAt: new Date() } }, { new: true }).exec();
     }
 }

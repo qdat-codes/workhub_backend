@@ -1,8 +1,9 @@
 import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
-import { UserDocument } from './schemas/users.schema';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UserRepository } from './repositories/user.repository';
+import { UserRepository } from './repositories/users.repository';
 import { UserResponseDto } from './dto/user-response.dto';
+import { toResponse } from './mapper/users.mapper';
+import { UserDocument } from './schemas/users.schema';
 
 @Injectable()
 export class UsersService {
@@ -23,7 +24,7 @@ export class UsersService {
                 email // ghi đè email bằng bản đã chuẩn hóa
             });
 
-            return this.toResponse(user);
+            return toResponse(user);
         } catch (error) {
             if (typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
                 throw new ConflictException('Email already exists');
@@ -37,7 +38,7 @@ export class UsersService {
         if (!user) {
             throw new NotFoundException('User not found');
         }
-        return this.toResponse(user);
+        return toResponse(user);
     }
 
     async findAllUsers(): Promise<UserResponseDto[]> {
@@ -45,7 +46,7 @@ export class UsersService {
         if (!users) {
             return [];
         }
-        return users.map(user => this.toResponse(user));
+        return users.map(user => toResponse(user));
     }
 
     async findUserByUserId(userId: string): Promise<UserResponseDto> {
@@ -53,7 +54,7 @@ export class UsersService {
         if (!user) {
             throw new NotFoundException('User not found');
         }
-        return this.toResponse(user);
+        return toResponse(user);
     }
 
     async findUserByEmailWithPassword(email: string): Promise<UserResponseDto> {
@@ -61,26 +62,11 @@ export class UsersService {
         if (!user) {
             throw new NotFoundException('User not found');
         }
-        return this.toResponse(user);
+        return toResponse(user);
     }
 
-    async updateLastLoginAt(userId: string): Promise<void> {
-        await this.userRepository.updateLastLoginAt(userId);
-    }
-
-    // mapper to response dto
-    private toResponse(user: UserDocument): UserResponseDto {
-        const { _id, email, fullName, isActive, isEmailVerified, lastLoginAt, createdAt, updatedAt } = user;
-        return {
-            id: _id.toString(),
-            email: email,
-            fullName: fullName,
-            isActive: isActive,
-            isEmailVerified: isEmailVerified,
-            lastLoginAt: lastLoginAt,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-        }
+    async updateLastLoginAt(userId: string): Promise<UserDocument | null> {
+        return this.userRepository.updateLastLoginAt(userId);
     }
 
 }
